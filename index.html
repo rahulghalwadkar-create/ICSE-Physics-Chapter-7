@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sound Wave Quest - ICSE Class 10</title>
+    <style>
+        :root {
+            --color-primary: #FF6B35;
+            --color-success: #4CAF50;
+            --color-danger: #f44336;
+            --color-warning: #FF9800;
+            --color-bg: #f5f5f5;
+            --color-card: #ffffff;
+            --color-text: #333;
+            --color-border: #ddd;
+            --color-secondary: #004E89;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: var(--color-card);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: var(--color-primary);
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            flex: 1;
+            min-width: 150px;
+            background: var(--color-card);
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .stat-card .value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: var(--color-primary);
+        }
+
+        .game-container {
+            background: var(--color-card);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            min-height: 400px;
+        }
+
+        .menu-screen, .level-screen, .quiz-screen, .result-screen {
+            display: none;
+        }
+
+        .menu-screen.active, .level-screen.active, .quiz-screen.active, .result-screen.active {
+            display: block;
+        }
+
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .level-card {
+            background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .level-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .level-card.locked {
+            background: linear-gradient(135deg, #bbb 0%, #999 100%);
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .level-card h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .level-card p {
+            font-size: 0.95em;
+            opacity: 0.9;
+        }
+
+        .level-card .stars {
+            margin-top: 15px;
+            font-size: 1.5em;
+        }
+
+        .question-container {
+            margin-bottom: 30px;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--color-border);
+        }
+
+        .question-number {
+            font-size: 1.2em;
+            color: var(--color-primary);
+            font-weight: bold;
+        }
+
+        .timer {
+            font-size: 1.2em;
+            color: var(--color-danger);
+            font-weight: bold;
+        }
+
+        .question-text {
+            font-size: 1.3em;
+            color: var(--color-text);
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid var(--color-border);
+            padding: 15px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.1em;
+        }
+
+        .option:hover {
+            background: #e9ecef;
+            border-color: var(--color-primary);
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            background: var(--color-primary);
+            color: white;
+            border-color: var(--color-primary);
+        }
+
+        .option.correct {
+            background: var(--color-success);
+            color: white;
+            border-color: var(--color-success);
+        }
+
+        .option.incorrect {
+            background: var(--color-danger);
+            color: white;
+            border-color: var(--color-danger);
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #E85A2B;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.4);
+        }
+
+        .btn-success {
+            background: var(--color-success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #45a049;
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 1.05em;
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .result-summary {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .result-summary h2 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            color: var(--color-primary);
+        }
+
+        .result-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .result-stat {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .result-stat h3 {
+            color: #666;
+            font-size: 0.95em;
+            margin-bottom: 10px;
+        }
+
+        .result-stat .value {
+            font-size: 2em;
+            font-weight: bold;
+            color: var(--color-primary);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin: 10px 5px;
+            font-size: 0.9em;
+        }
+
+        .badge-gold {
+            background: #FFD700;
+            color: #333;
+        }
+
+        .badge-silver {
+            background: #C0C0C0;
+            color: #333;
+        }
+
+        .badge-bronze {
+            background: #CD7F32;
+            color: white;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-success));
+            transition: width 0.3s ease;
+        }
+
+        .formula-box {
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            text-align: center;
+            border-left: 4px solid var(--color-primary);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .stats-bar {
+                flex-direction: column;
+            }
+
+            .level-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .question-text {
+                font-size: 1.1em;
+            }
+
+            .option {
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔊 Sound Wave Quest</h1>
+            <p>ICSE Class 10 Physics - Master Sound Waves &amp; Their Properties!</p>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-card">
+                <h3>Total Score</h3>
+                <div class="value" id="totalScore">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Levels Completed</h3>
+                <div class="value" id="levelsCompleted">0/6</div>
+            </div>
+            <div class="stat-card">
+                <h3>Accuracy</h3>
+                <div class="value" id="accuracy">0%</div>
+            </div>
+            <div class="stat-card">
+                <h3>Badges Earned</h3>
+                <div class="value" id="badges">0</div>
+            </div>
+        </div>
+
+        <div class="game-container">
+            <!-- Menu Screen -->
+            <div class="menu-screen active" id="menuScreen">
+                <h2 style="text-align: center; margin-bottom: 30px; color: var(--color-primary); font-size: 2em;">Select Your Sound Challenge</h2>
+                <div class="level-grid" id="levelGrid"></div>
+            </div>
+
+            <!-- Quiz Screen -->
+            <div class="quiz-screen" id="quizScreen">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="question-container">
+                    <div class="question-header">
+                        <span class="question-number" id="questionNumber">Question 1 of 5</span>
+                        <span class="timer" id="timer">⏱️ 30s</span>
+                    </div>
+                    <div class="question-text" id="questionText"></div>
+                    <div class="options" id="optionsContainer"></div>
+                    <div class="feedback" id="feedback" style="display: none;"></div>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" id="nextBtn" style="display: none;">Next Question</button>
+                    <button class="btn btn-success" id="finishBtn" style="display: none;">View Results</button>
+                </div>
+            </div>
+
+            <!-- Result Screen -->
+            <div class="result-screen" id="resultScreen">
+                <div class="result-summary">
+                    <h2 id="resultTitle">🎉 Challenge Complete!</h2>
+                    <div class="result-stats">
+                        <div class="result-stat">
+                            <h3>Score</h3>
+                            <div class="value" id="resultScore">0</div>
+                        </div>
+                        <div class="result-stat">
+                            <h3>Correct Answers</h3>
+                            <div class="value" id="resultCorrect">0/5</div>
+                        </div>
+                        <div class="result-stat">
+                            <h3>Time Taken</h3>
+                            <div class="value" id="resultTime">0s</div>
+                        </div>
+                        <div class="result-stat">
+                            <h3>Accuracy</h3>
+                            <div class="value" id="resultAccuracy">0%</div>
+                        </div>
+                    </div>
+                    <div id="badgeContainer"></div>
+                    <div class="button-group" style="justify-content: center;">
+                        <button class="btn btn-primary" id="retryBtn">Retry Challenge</button>
+                        <button class="btn btn-success" id="menuBtn">Back to Menu</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const gameData = {
+            levels: [
+                {
+                    id: 1,
+                    title: "Sound Wave Basics",
+                    description: "Understanding sound production, propagation, and wave properties",
+                    locked: false,
+                    stars: 0,
+                    questions: [
+                        {
+                            question: "What is sound?",
+                            options: [
+                                "A form of light energy",
+                                "A form of vibrational energy that travels as mechanical waves",
+                                "A type of electromagnetic radiation",
+                                "A chemical reaction"
+                            ],
+                            correct: 1,
+                            explanation: "Sound is a form of vibrational energy that travels as mechanical waves through a medium (solid, liquid, or gas). It cannot travel through a vacuum."
+                        },
+                        {
+                            question: "Sound waves are classified as:",
+                            options: [
+                                "Transverse waves only",
+                                "Longitudinal waves",
+                                "Electromagnetic waves",
+                                "Both longitudinal and transverse"
+                            ],
+                            correct: 1,
+                            explanation: "Sound waves are longitudinal waves where particles vibrate parallel to the direction of wave propagation, creating compressions and rarefactions."
+                        },
+                        {
+                            question: "In which medium does sound travel fastest?",
+                            options: [
+                                "Vacuum",
+                                "Air",
+                                "Water",
+                                "Steel"
+                            ],
+                            correct: 3,
+                            explanation: "Sound travels fastest in solids (like steel ~5000 m/s) because particles are closely packed. Speed decreases in liquids (~1500 m/s in water) and gases (~340 m/s in air)."
+                        },
+                        {
+                            question: "The speed of sound in air at 20°C is approximately:",
+                            options: [
+                                "220 m/s",
+                                "340 m/s",
+                                "500 m/s",
+                                "1500 m/s"
+                            ],
+                            correct: 1,
+                            explanation: "The speed of sound in air at 20°C is approximately 340 m/s. It varies with temperature - increases by about 0.6 m/s for every 1°C rise in temperature."
+                        },
+                        {
+                            question: "Sound waves require a medium to travel because:",
+                            options: [
+                                "They are electromagnetic waves",
+                                "They need particles to vibrate and transfer energy",
+                                "They produce light",
+                                "They are very slow"
+                            ],
+                            correct: 1,
+                            explanation: "Sound is a mechanical wave that needs particles of a medium to vibrate and transfer energy from one point to another. That's why sound cannot travel in a vacuum."
+                        }
+                    ]
+                },
+                {
+                    id: 2,
+                    title: "Reflection of Sound & Echo",
+                    description: "Learn about sound reflection, echoes, and their applications",
+                    locked: true,
+                    stars: 0,
+                    questions: [
+                        {
+                            question: "What is an echo?",
+                            options: [
+                                "Original sound produced",
+                                "Sound heard after reflection from a distant obstacle",
+                                "Sound absorbed by a surface",
+                                "Sound that travels in vacuum"
+                            ],
+                            correct: 1,
+                            explanation: "An echo is the sound heard after reflection from a distant rigid obstacle. It is distinct from the original sound."
+                        },
+                        {
+                            question: "For a distinct echo to be heard, the minimum distance between the source and obstacle should be:",
+                            options: [
+                                "5 m",
+                                "10 m",
+                                "17 m",
+                                "34 m"
+                            ],
+                            correct: 2,
+                            explanation: "Minimum distance = (Speed of sound × Time)/2 = (340 × 0.1)/2 = 17 m. Human ear can distinguish two sounds if they are at least 0.1 second apart."
+                        },
+                        {
+                            question: "If the distance between source and reflector is 85m, the time after which echo is heard is: (speed = 340 m/s)",
+                            options: [
+                                "0.25 s",
+                                "0.5 s",
+                                "1 s",
+                                "2 s"
+                            ],
+                            correct: 1,
+                            explanation: "Time = (2 × Distance)/Speed = (2 × 85)/340 = 170/340 = 0.5 seconds. Sound travels to obstacle and back."
+                        },
+                        {
+                            question: "Reverberation is:",
+                            options: [
+                                "Single reflection of sound",
+                                "Persistence of sound due to multiple reflections",
+                                "Absorption of sound",
+                                "Production of sound"
+                            ],
+                            correct: 1,
+                            explanation: "Reverberation is the persistence of sound in an enclosed space due to multiple reflections from walls, ceiling, and floor before it dies out."
+                        },
+                        {
+                            question: "Which application uses echo principle?",
+                            options: [
+                                "Thermometer",
+                                "SONAR (Sound Navigation and Ranging)",
+                                "Barometer",
+                                "Microscope"
+                            ],
+                            correct: 1,
+                            explanation: "SONAR uses echo to detect objects underwater by sending ultrasonic waves and measuring time for echo to return. Also used in medical ultrasound and depth finding."
+                        }
+                    ]
+                },
+                {
+                    id: 3,
+                    title: "Vibrations & Resonance",
+                    description: "Explore natural, damped, forced vibrations and resonance",
+                    locked: true,
+                    stars: 0,
+                    questions: [
+                        {
+                            question: "Natural vibrations are:",
+                            options: [
+                                "Vibrations under influence of external periodic force",
+                                "Vibrations with own natural frequency without external force",
+                                "Vibrations that decrease with time",
+                                "Vibrations in vacuum"
+                            ],
+                            correct: 1,
+                            explanation: "Natural vibrations occur when a body vibrates with its own natural frequency after being disturbed, without any external periodic force applied continuously."
+                        },
+                        {
+                            question: "Damped vibrations are vibrations that:",
+                            options: [
+                                "Increase in amplitude with time",
+                                "Remain constant in amplitude",
+                                "Decrease in amplitude with time due to friction/resistance",
+                                "Never stop"
+                            ],
+                            correct: 2,
+                            explanation: "Damped vibrations have amplitude that decreases gradually with time due to energy loss from friction, air resistance, or other dissipative forces."
+                        },
+                        {
+                            question: "When a body is made to vibrate by a periodic external force, these are called:",
+                            options: [
+                                "Natural vibrations",
+                                "Damped vibrations",
+                                "Forced vibrations",
+                                "Free vibrations"
+                            ],
+                            correct: 2,
+                            explanation: "Forced vibrations occur when a body is made to vibrate by applying an external periodic force. The body vibrates with the frequency of the applied force."
+                        },
+                        {
+                            question: "Resonance occurs when:",
+                            options: [
+                                "Natural frequency equals the frequency of applied force",
+                                "Amplitude is minimum",
+                                "Sound is absorbed",
+                                "There is no vibration"
+                            ],
+                            correct: 0,
+                            explanation: "Resonance is a special case of forced vibrations where the natural frequency of the vibrating body matches the frequency of the applied periodic force, causing maximum amplitude."
+                        },
+                        {
+                            question: "A dangerous example of resonance is:",
+                            options: [
+                                "Musical instruments producing sound",
+                                "Tuning fork vibrations",
+                                "Soldiers marching in step on a bridge causing it to collapse",
+                                "Echo in mountains"
+                            ],
+                            correct: 2,
+                            explanation: "When soldiers march in step, they apply periodic force. If this matches the bridge's natural frequency, resonance occurs causing large oscillations that can lead to collapse. That's why soldiers break step on bridges."
+                        }
+                    ]
+                },
+                {
+                    id: 4,
+                    title: "Characteristics of Sound",
+                    description: "Study loudness, pitch, and quality of sound waves",
+                    locked: true,
+                    stars: 0,
+                    questions: [
+                        {
+                            question: "Loudness of sound depends on:",
+                            options: [
+                                "Frequency",
+                                "Amplitude of vibration",
+                                "Wavelength",
+                                "Speed of sound"
+                            ],
+                            correct: 1,
+                            explanation: "Loudness depends on the amplitude of vibration. Greater amplitude produces louder sound. It is measured in decibels (dB)."
+                        },
+                        {
+                            question: "Pitch (or shrillness) of sound depends on:",
+                            options: [
+                                "Amplitude",
+                                "Frequency of vibration",
+                                "Medium of propagation",
+                                "Distance from source"
+                            ],
+                            correct: 1,
+                            explanation: "Pitch depends on frequency. Higher frequency produces higher pitch (shrill sound), lower frequency produces lower pitch (grave sound). Measured in Hertz (Hz)."
+                        },
+                        {
+                            question: "Quality (or timbre) of sound helps us distinguish:",
+                            options: [
+                                "Loud and soft sounds",
+                                "High and low pitch sounds",
+                                "Two sounds of same loudness and pitch from different sources",
+                                "Sound from light"
+                            ],
+                            correct: 2,
+                            explanation: "Quality (timbre) depends on waveform and enables us to distinguish between two sounds of same loudness and pitch produced by different instruments or voices."
+                        },
+                        {
+                            question: "The audible range of frequencies for human ear is:",
+                            options: [
+                                "10 Hz to 10,000 Hz",
+                                "20 Hz to 20,000 Hz",
+                                "100 Hz to 10,000 Hz",
+                                "20,000 Hz to 100,000 Hz"
+                            ],
+                            correct: 1,
+                            explanation: "Human ear can hear frequencies between 20 Hz to 20,000 Hz (20 kHz). Sounds below 20 Hz are infrasonic, above 20,000 Hz are ultrasonic."
+                        },
+                        {
+                            question: "Which characteristic is NOT a property of sound?",
+                            options: [
+                                "Loudness",
+                                "Pitch",
+                                "Quality",
+                                "Color"
+                            ],
+                            correct: 3,
+                            explanation: "Loudness, pitch, and quality are the three characteristics of sound. Color is a property of light, not sound."
+                        }
+                    ]
+                },
+                {
+                    id: 5,
+                    title: "Ultrasound & Infrasound",
+                    description: "Learn about sounds beyond human hearing range",
+                    locked: true,
+                    stars: 0,
+                    questions: [
+                        {
+                            question: "Ultrasonic sounds have frequency:",
+                            options: [
+                                "Below 20 Hz",
+                                "Between 20 Hz and 20,000 Hz",
+                                "Above 20,000 Hz",
+                                "Exactly 20,000 Hz"
+                            ],
+                            correct: 2,
+                            explanation: "Ultrasonic or ultrasound waves have frequencies above 20,000 Hz (20 kHz), which are beyond the upper limit of human hearing."
+                        },
+                        {
+                            question: "Infrasonic sounds have frequency:",
+                            options: [
+                                "Below 20 Hz",
+                                "Between 20 Hz and 20,000 Hz",
+                                "Above 20,000 Hz",
+                                "Exactly 20 Hz"
+                            ],
+                            correct: 0,
+                            explanation: "Infrasonic sounds have frequencies below 20 Hz, which are below the lower limit of human hearing. Elephants and whales can produce and hear infrasound."
+                        },
+                        {
+                            question: "Which animal can hear ultrasonic sounds?",
+                            options: [
+                                "Human",
+                                "Elephant",
+                                "Dog and bat",
+                                "Snake"
+                            ],
+                            correct: 2,
+                            explanation: "Dogs can hear up to 45 kHz and bats up to 120 kHz. Bats use ultrasound for echolocation to navigate and hunt prey in darkness."
+                        },
+                        {
+                            question: "Medical ultrasound is used for:",
+                            options: [
+                                "Breaking kidney stones and imaging internal organs",
+                                "Measuring temperature",
+                                "Producing music",
+                                "Generating electricity"
+                            ],
+                            correct: 0,
+                            explanation: "Ultrasound is used in medicine for imaging (sonography, echocardiography), breaking kidney stones (lithotripsy), and therapeutic treatments. It's safe as it's non-ionizing."
+                        },
+                        {
+                            question: "SONAR uses which type of sound waves?",
+                            options: [
+                                "Audible sound",
+                                "Infrasonic waves",
+                                "Ultrasonic waves",
+                                "Radio waves"
+                            ],
+                            correct: 2,
+                            explanation: "SONAR (Sound Navigation And Ranging) uses ultrasonic waves to detect objects underwater, measure ocean depth, and locate submarines. Ultrasound travels well in water."
+                        }
+                    ]
+                },
+                {
+                    id: 6,
+                    title: "Sound Calculations Master",
+                    description: "Solve numerical problems on sound waves",
+                    locked: true,
+                    stars: 0,
+                    questions: [
+                        {
+                            question: "A sound wave has frequency 256 Hz and wavelength 1.3 m. Calculate its speed.",
+                            options: [
+                                "196.9 m/s",
+                                "257.3 m/s",
+                                "332.8 m/s",
+                                "384 m/s"
+                            ],
+                            correct: 2,
+                            explanation: "Speed = Frequency × Wavelength = 256 × 1.3 = 332.8 m/s. This is close to speed of sound in air at normal temperature."
+                        },
+                        {
+                            question: "An echo is heard after 4 seconds. If speed of sound is 340 m/s, find the distance of reflecting surface.",
+                            options: [
+                                "340 m",
+                                "680 m",
+                                "1360 m",
+                                "85 m"
+                            ],
+                            correct: 1,
+                            explanation: "Distance = (Speed × Time)/2 = (340 × 4)/2 = 680 m. We divide by 2 because sound travels to the obstacle and back."
+                        },
+                        {
+                            question: "A person claps near a cliff and hears echo after 5 seconds. What is the distance of cliff? (Speed = 340 m/s)",
+                            options: [
+                                "850 m",
+                                "1700 m",
+                                "340 m",
+                                "170 m"
+                            ],
+                            correct: 0,
+                            explanation: "Distance = (Speed × Time)/2 = (340 × 5)/2 = 850 m. The factor of 2 accounts for the round trip of sound."
+                        },
+                        {
+                            question: "If wavelength of sound in air is 0.85 m and speed is 340 m/s, calculate its frequency.",
+                            options: [
+                                "200 Hz",
+                                "289 Hz",
+                                "400 Hz",
+                                "500 Hz"
+                            ],
+                            correct: 2,
+                            explanation: "Frequency = Speed/Wavelength = 340/0.85 = 400 Hz. This frequency is in the middle of the audible range."
+                        },
+                        {
+                            question: "A ship sends ultrasonic signal and receives echo after 3 seconds. If speed of sound in water is 1500 m/s, find the depth of ocean.",
+                            options: [
+                                "2250 m",
+                                "4500 m",
+                                "1500 m",
+                                "750 m"
+                            ],
+                            correct: 0,
+                            explanation: "Depth = (Speed × Time)/2 = (1500 × 3)/2 = 2250 m. SONAR uses this principle to measure ocean depth and detect underwater objects."
+                        }
+                    ]
+                }
+            ]
+        };
+
+        let currentLevel = null;
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let correctAnswers = 0;
+        let timeRemaining = 30;
+        let timerInterval = null;
+        let totalAttempts = 0;
+        let totalCorrect = 0;
+        let startTime = 0;
+
+        // Initialize game
+        function initGame() {
+            loadProgress();
+            renderLevelGrid();
+            updateStats();
+        }
+
+        function renderLevelGrid() {
+            const levelGrid = document.getElementById('levelGrid');
+            levelGrid.innerHTML = '';
+
+            gameData.levels.forEach(level => {
+                const levelCard = document.createElement('div');
+                levelCard.className = `level-card ${level.locked ? 'locked' : ''}`;
+                levelCard.innerHTML = `
+                    <h3>${level.title}</h3>
+                    <p>${level.description}</p>
+                    <div class="stars">${'⭐'.repeat(level.stars)}${'☆'.repeat(3 - level.stars)}</div>
+                `;
+                if (!level.locked) {
+                    levelCard.onclick = () => startLevel(level.id);
+                }
+                levelGrid.appendChild(levelCard);
+            });
+        }
+
+        function startLevel(levelId) {
+            currentLevel = gameData.levels.find(l => l.id === levelId);
+            currentQuestionIndex = 0;
+            score = 0;
+            correctAnswers = 0;
+            startTime = Date.now();
+
+            document.getElementById('menuScreen').classList.remove('active');
+            document.getElementById('quizScreen').classList.add('active');
+            
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (currentQuestionIndex >= currentLevel.questions.length) {
+                showResults();
+                return;
+            }
+
+            const question = currentLevel.questions[currentQuestionIndex];
+            document.getElementById('questionNumber').textContent = 
+                `Question ${currentQuestionIndex + 1} of ${currentLevel.questions.length}`;
+            document.getElementById('questionText').textContent = question.question;
+            
+            const progress = ((currentQuestionIndex) / currentLevel.questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.textContent = option;
+                optionDiv.onclick = () => selectAnswer(index);
+                optionsContainer.appendChild(optionDiv);
+            });
+
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('nextBtn').style.display = 'none';
+            document.getElementById('finishBtn').style.display = 'none';
+
+            timeRemaining = 30;
+            startTimer();
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                document.getElementById('timer').textContent = `⏱️ ${timeRemaining}s`;
+                
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    selectAnswer(-1);
+                }
+            }, 1000);
+        }
+
+        function selectAnswer(selectedIndex) {
+            clearInterval(timerInterval);
+            
+            const question = currentLevel.questions[currentQuestionIndex];
+            const options = document.querySelectorAll('.option');
+            
+            options.forEach((option, index) => {
+                option.classList.add('disabled');
+                if (index === question.correct) {
+                    option.classList.add('correct');
+                }
+                if (index === selectedIndex && index !== question.correct) {
+                    option.classList.add('incorrect');
+                }
+            });
+
+            const feedback = document.getElementById('feedback');
+            feedback.style.display = 'block';
+            
+            totalAttempts++;
+            if (selectedIndex === question.correct) {
+                correctAnswers++;
+                totalCorrect++;
+                const timeBonus = Math.floor(timeRemaining * 3);
+                score += 100 + timeBonus;
+                feedback.className = 'feedback correct';
+                feedback.innerHTML = `
+                    <strong>✅ Correct!</strong><br>
+                    ${question.explanation}<br>
+                    <em>+${100 + timeBonus} points (${timeBonus} time bonus)</em>
+                `;
+            } else {
+                feedback.className = 'feedback incorrect';
+                feedback.innerHTML = `
+                    <strong>❌ Incorrect</strong><br>
+                    ${question.explanation}
+                `;
+            }
+
+            if (currentQuestionIndex < currentLevel.questions.length - 1) {
+                document.getElementById('nextBtn').style.display = 'inline-block';
+            } else {
+                document.getElementById('finishBtn').style.display = 'inline-block';
+            }
+        }
+
+        document.getElementById('nextBtn').onclick = () => {
+            currentQuestionIndex++;
+            showQuestion();
+        };
+
+        document.getElementById('finishBtn').onclick = () => {
+            showResults();
+        };
+
+        function showResults() {
+            clearInterval(timerInterval);
+            
+            const timeTaken = Math.floor((Date.now() - startTime) / 1000);
+            const accuracy = Math.round((correctAnswers / currentLevel.questions.length) * 100);
+            
+            if (accuracy >= 80) currentLevel.stars = 3;
+            else if (accuracy >= 60) currentLevel.stars = 2;
+            else if (accuracy >= 40) currentLevel.stars = 1;
+            
+            if (currentLevel.id < gameData.levels.length && currentLevel.stars > 0) {
+                gameData.levels[currentLevel.id].locked = false;
+            }
+
+            document.getElementById('quizScreen').classList.remove('active');
+            document.getElementById('resultScreen').classList.add('active');
+
+            document.getElementById('resultTitle').textContent = 
+                accuracy >= 80 ? '🎉 Sound Wave Master!' : 
+                accuracy >= 60 ? '👍 Great Understanding!' : 
+                accuracy >= 40 ? '💪 Keep Practicing!' : 
+                '📚 Review and Try Again!';
+
+            document.getElementById('resultScore').textContent = score;
+            document.getElementById('resultCorrect').textContent = 
+                `${correctAnswers}/${currentLevel.questions.length}`;
+            document.getElementById('resultTime').textContent = `${timeTaken}s`;
+            document.getElementById('resultAccuracy').textContent = `${accuracy}%`;
+
+            const badgeContainer = document.getElementById('badgeContainer');
+            badgeContainer.innerHTML = '';
+            
+            if (currentLevel.stars === 3) {
+                badgeContainer.innerHTML += '<span class="badge badge-gold">🏆 Acoustics Expert</span>';
+            } else if (currentLevel.stars === 2) {
+                badgeContainer.innerHTML += '<span class="badge badge-silver">🥈 Sound Scholar</span>';
+            } else if (currentLevel.stars === 1) {
+                badgeContainer.innerHTML += '<span class="badge badge-bronze">🥉 Wave Learner</span>';
+            }
+
+            if (timeTaken < 90) {
+                badgeContainer.innerHTML += '<span class="badge badge-gold">⚡ Speed of Sound</span>';
+            }
+
+            saveProgress();
+            updateStats();
+        }
+
+        document.getElementById('retryBtn').onclick = () => {
+            document.getElementById('resultScreen').classList.remove('active');
+            startLevel(currentLevel.id);
+        };
+
+        document.getElementById('menuBtn').onclick = () => {
+            document.getElementById('resultScreen').classList.remove('active');
+            document.getElementById('menuScreen').classList.add('active');
+            renderLevelGrid();
+        };
+
+        function updateStats() {
+            const levelsCompleted = gameData.levels.filter(l => l.stars > 0).length;
+            const totalStars = gameData.levels.reduce((sum, l) => sum + l.stars, 0);
+            const accuracy = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : 0;
+
+            document.getElementById('totalScore').textContent = totalStars * 100;
+            document.getElementById('levelsCompleted').textContent = `${levelsCompleted}/6`;
+            document.getElementById('accuracy').textContent = `${accuracy}%`;
+            document.getElementById('badges').textContent = 
+                gameData.levels.filter(l => l.stars === 3).length;
+        }
+
+        function saveProgress() {
+            const progress = {
+                levels: gameData.levels.map(l => ({
+                    id: l.id,
+                    locked: l.locked,
+                    stars: l.stars
+                })),
+                totalAttempts,
+                totalCorrect
+            };
+            localStorage.setItem('soundWaveQuestProgress', JSON.stringify(progress));
+        }
+
+        function loadProgress() {
+            const saved = localStorage.getItem('soundWaveQuestProgress');
+            if (saved) {
+                const progress = JSON.parse(saved);
+                progress.levels.forEach(saved => {
+                    const level = gameData.levels.find(l => l.id === saved.id);
+                    if (level) {
+                        level.locked = saved.locked;
+                        level.stars = saved.stars;
+                    }
+                });
+                totalAttempts = progress.totalAttempts || 0;
+                totalCorrect = progress.totalCorrect || 0;
+            }
+        }
+
+        initGame();
+    </script>
+</body>
+</html>
